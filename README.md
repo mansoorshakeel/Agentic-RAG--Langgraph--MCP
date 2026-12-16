@@ -1,45 +1,50 @@
-# LangChain Gemini Multi-Agent System
+# Agentic RAG Chatbot: LangGraph + MCP
 
-A LangChain-based **multi-agent system** powered by **Google Gemini (AI Studio)**, demonstrating tool calling, streaming responses, and task decomposition using multiple tools.
+A conversational AI agent built with **LangGraph**. It remembers each conversation across sessions, answers questions about PDFs you upload (RAG), and calls external tools, including tools served over the **Model Context Protocol (MCP)**. It has a **Streamlit** chat UI.
 
-## 🚀 Features
-- **Multi-agent architecture** using LangChain agents
-- **Tool calling** with structured schemas
-- **Streaming responses** for real-time outputs
-- Built using **Gemini 2.5 Flash** via Google AI Studio
-- Environment-safe API key handling
+![Python](https://img.shields.io/badge/Python-3.11+-blue) ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C) ![MCP](https://img.shields.io/badge/MCP-tools-6E56CF) ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B)
 
-## 🧠 Integrated Tools
-The agent can dynamically decide when to invoke tools based on user intent:
+## Features
 
-- 🔍 **Tavily Search Tool**  
-  Used for retrieving **real-time information** (e.g., current AI news, latest updates).
+- **Agent graph in LangGraph.** A typed `ChatState` flows through a chat node. With tools enabled, LangGraph's `ToolNode` and `tools_condition` let the model decide when to call a tool and loop back with the result.
+- **Persistent memory.** Conversations are checkpointed to SQLite (`SqliteSaver` / `AsyncSqliteSaver`), keyed by `thread_id`. Each chat thread can be reopened later.
+- **Multi-thread chat UI.** The Streamlit frontend lets you start new chats, switch between saved threads, and reload their history.
+- **RAG over your documents.** Upload a PDF; it is chunked, embedded and attached to that chat thread, so answers are grounded in your document.
+- **Tool calling:**
+  - Web search (DuckDuckGo)
+  - A live stock-price lookup tool
+  - **MCP tools** loaded at runtime with `MultiServerMCPClient`, over both `stdio` and `streamable_http` transports, so new tool servers can be added without changing agent code
+- **Pluggable models.** Built on LangChain chat models (Google Gemini, OpenAI, Groq), so you can switch providers through configuration.
 
-- 🧮 **Calculator Tool**  
-  Performs safe arithmetic and mathematical evaluations (e.g., `2 + 2`, expressions).
+## Architecture
 
-- 🌦️ **GetWeather Tool**  
-  Returns weather information for a given location.
+```
+Streamlit UI ──► LangGraph agent ──► LLM (Gemini / OpenAI)
+     │                 │      ▲
+     │                 ▼      │ tool results
+     │            ToolNode: web search · stock price · MCP servers
+     │
+     └── thread_id ──► SQLite checkpointer (conversation memory)
+```
 
-## 🧩 Example Capabilities
-- “Get the latest AI news from OpenAI and calculate 2 + 2”
-- “Search recent AI trends and summarize them”
-- “Check weather and perform calculations in a single query”
-
-The agent automatically selects the correct tools and combines their outputs into a final response.
-
-## 🛠️ Tech Stack
-- Python
-- LangChain
-- Google Gemini (AI Studio API)
-- Groq 
-- Tavily Search API
-- uv (Python package manager)
-
-## ⚙️ Setup
+## Run it
 
 ```bash
-uv pip install -r requirements.txt
-export GOOGLE_API_KEY=your_api_key_here
-export TAVILY_API_KEY=your_tavily_key_here
-python main.py
+# with uv (recommended)
+uv sync
+# or: pip install -r requirement.txt
+
+# set your keys in a .env file
+GOOGLE_API_KEY=...
+OPENAI_API_KEY=...
+
+streamlit run agents/frontend.py
+```
+
+## Tech stack
+
+Python · LangGraph · LangChain · MCP (langchain-mcp-adapters) · Google Gemini · OpenAI · Groq · FAISS · sentence-transformers · SQLite · Streamlit · uv
+
+---
+
+Built by **Mansoor Shakeel** · [Portfolio](https://mansoorshakeel.github.io) · [LinkedIn](https://www.linkedin.com/in/mansoorshakeel0/)
