@@ -5,6 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "aiosqlite>=0.22.1",
+    "ddgs>=9.16.1",
+    "duckduckgo-search>=8.1.1",
     "faiss-cpu>=1.13.2",
     "fastembed>=0.7.4",
     "ipykernel>=7.1.0",
@@ -13,11 +16,15 @@ dependencies = [
     "langchain-google-genai>=4.2.0",
     "langchain-groq>=1.1.1",
     "langchain-huggingface>=1.2.0",
+    "langchain-mcp-adapters>=0.3.2",
     "langchain-openai>=1.1.7",
     "langchain-tavily>=0.2.17",
+    "langchain-text-splitters>=1.1.0",
+    "langgraph>=1.0.6",
     "langgraph-checkpoint-sqlite>=3.0.3",
     "pypdf>=6.7.0",
     "python-dotenv>=1.2.1",
+    "requests>=2.32.5",
     "sentence-transformers>=5.2.2",
     "streamlit>=1.54.0",
 ]
